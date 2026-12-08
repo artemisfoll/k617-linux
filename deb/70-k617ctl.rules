@@ -1,0 +1,6 @@
+# Redragon K617RGB-MP (Fizz Magnetic+): acesso do usuário logado ao canal de configuração.
+# 2e3c:c365 = modo normal; c366/c367/c368 = modo gamepad. Precisa vir antes de 73-seat-late.rules.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2e3c", ATTRS{idProduct}=="c365", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2e3c", ATTRS{idProduct}=="c366", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2e3c", ATTRS{idProduct}=="c367", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2e3c", ATTRS{idProduct}=="c368", TAG+="uaccess"

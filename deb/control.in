@@ -1,0 +1,14 @@
+Package: k617-teclado
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Flavio Ortiz <k617ctl@localhost>
+Homepage: https://github.com/artemisfoll/k617-linux
+Installed-Size: @SIZE@
+Section: utils
+Priority: optional
+Recommends: xdg-utils
+Description: Configura o teclado Redragon K617RGB-MP (Fizz Magnetic+) no Linux
+ Iluminação (cor, efeitos, brilho, velocidade), ponto de acionamento
+ magnético, Rapid Trigger e taxa de polling, com interface gráfica
+ ("K617 Teclado" no menu) e linha de comando (k617ctl).
+ Ferramenta independente, não oficial da Redragon.

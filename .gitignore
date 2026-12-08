@@ -1,0 +1,7 @@
+# gerados por build_deb.sh
+gui_html.h
+dist/
+*.deb
+# saída do diagnostico.sh
+diagnostico.txt
+gui-saida.txt

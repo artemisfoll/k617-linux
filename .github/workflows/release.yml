@@ -1,0 +1,69 @@
+# Compila e publica uma versão em Releases ao enviar uma tag vX.Y.Z.
+# Em qualquer push ou pull request, só compila para conferir que o build passa.
+name: Build e release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar e gerar o pacote
+        run: ./build_deb.sh
+
+      - name: Conferir o pacote
+        run: |
+          dist/k617ctl version
+          dpkg-deb --info dist/k617-teclado_*_amd64.deb
+          dpkg-deb --contents dist/k617-teclado_*_amd64.deb
+
+      - name: Conferir que a tag bate com a versão do código
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          V="v$(dist/k617ctl version | cut -d' ' -f2)"
+          if [ "$V" != "$GITHUB_REF_NAME" ]; then
+            echo "A tag $GITHUB_REF_NAME não bate com VERSION em k617ctl.c ($V)." >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: k617-teclado
+          path: dist/
+
+      - name: Publicar em Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # nome fixo para o link "latest/download" do README sempre funcionar
+          cp dist/k617-teclado_*_amd64.deb dist/k617-teclado_amd64.deb
+          cat > notas.md <<'EOF'
+          ## Instalar ou atualizar
+
+          ```bash
+          cd ~/Downloads
+          sudo apt install ./k617-teclado_amd64.deb
+          ```
+
+          Depois, desconecte e reconecte o cabo do teclado e abra **K617 Teclado** no menu.
+          Detalhes e uso no [README](https://github.com/artemisfoll/k617-linux#readme).
+
+          `k617ctl` é o mesmo programa como executável avulso, sem instalar.
+          EOF
+          gh release create "$GITHUB_REF_NAME" \
+            --title "K617 Teclado ${GITHUB_REF_NAME#v}" \
+            --notes-file notas.md \
+            dist/k617-teclado_amd64.deb \
+            dist/k617-teclado_*_amd64.deb \
+            dist/k617ctl

@@ -1,0 +1,49 @@
+#!/bin/bash
+set -e
+if [ "$1" = "configure" ]; then
+    # regras antigas criadas por "k617ctl install-udev" (o pacote já traz a regra)
+    for f in /etc/udev/rules.d/99-redragon-k617.rules /etc/udev/rules.d/70-redragon-k617.rules; do
+        if [ -f "$f" ] && grep -q "K617" "$f"; then rm -f "$f"; fi
+    done
+
+    # cópias antigas do programa, de antes do pacote: têm prioridade sobre /usr/bin no terminal
+    # (um link para /usr/bin/k617ctl é mantido: aponta para a versão instalada)
+    old_bin() { [ -f "$1" ] && [ "$(readlink -f "$1")" != /usr/bin/k617ctl ] && grep -aq "k617ctl" "$1"; }
+    if old_bin /usr/local/bin/k617ctl; then
+        rm -f /usr/local/bin/k617ctl
+        echo "k617-teclado: removida a cópia antiga /usr/local/bin/k617ctl"
+    fi
+
+    # atalhos antigos criados por "k617ctl install-desktop": ficam na pasta do usuário e
+    # passam na frente do atalho do pacote, mesmo apontando para um programa que não existe mais
+    removed=0
+    for home in /root /home/*; do
+        [ -d "$home" ] || continue
+        if old_bin "$home/.local/bin/k617ctl"; then
+            rm -f "$home/.local/bin/k617ctl"
+            echo "k617-teclado: removida a cópia antiga $home/.local/bin/k617ctl"
+        fi
+        for dir in "$home/.local/share/applications" /usr/local/share/applications; do
+            [ -d "$dir" ] || continue
+            while IFS= read -r -d '' f; do
+                if grep -qE '^Exec=.*k617ctl' "$f" && grep -q 'K617' "$f"; then
+                    rm -f "$f"
+                    echo "k617-teclado: removido o atalho antigo $f"
+                    removed=1
+                fi
+            done < <(find "$dir" -maxdepth 3 -type f -name '*.desktop' -print0 2>/dev/null)
+        done
+    done
+    if [ "$removed" = 1 ]; then
+        echo "k617-teclado: o menu já usa o atalho novo. Se ainda abrir o antigo, saia e entre de novo na sessão."
+    fi
+
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules || true
+        udevadm trigger --subsystem-match=hidraw --action=change || true
+    fi
+fi
+exit 0

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=K617 Teclado
+GenericName=Configuração do teclado
+Comment=Luz, acionamento magnético e Rapid Trigger do Redragon K617
+Exec=/usr/bin/k617ctl gui
+Icon=k617ctl
+Terminal=false
+Categories=Settings;HardwareSettings;Utility;
+Keywords=teclado;keyboard;redragon;rgb;rapid trigger;polling;
+StartupWMClass=k617ctl
+StartupNotify=true
