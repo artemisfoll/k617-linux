@@ -182,14 +182,10 @@ O executável é compilado estaticamente: um arquivo só, sem dependências.
 
 ### Publicar uma versão
 
-1. Mude `VERSION` em `k617ctl.c`.
-2. Faça o commit e crie a tag com a mesma versão:
-   ```bash
-   git tag v0.9.3
-   git push origin main v0.9.3
-   ```
-
-O GitHub Actions compila, gera o pacote e publica a versão em Releases.
+Mude `VERSION` em `k617ctl.c`, faça o commit e envie para a `main`. O GitHub
+Actions compila, cria a tag (`v0.9.3`, por exemplo) e publica a versão em
+Releases com o `.deb` e o executável. Push sem mudança de versão só compila,
+para conferir que o build continua passando.
 
 ## Segurança
 
